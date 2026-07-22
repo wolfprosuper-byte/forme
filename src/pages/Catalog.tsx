@@ -1,0 +1,126 @@
+import { CaretDown, Funnel, X } from '@phosphor-icons/react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { categories, collections, filterProducts, products } from '../data'
+import { useUi } from '../context'
+import { usePageMeta } from '../hooks'
+import { ProductCard } from '../components/ProductCard'
+
+const allMaterials = Array.from(new Set(products.flatMap((product) => product.materials))).sort()
+const allColors = Array.from(new Set(products.flatMap((product) => product.colors))).sort()
+const pageSize = 6
+
+export function Catalog() {
+  usePageMeta('Products', 'Explore FORME sofas, lounge chairs, tables and accessories.')
+  const { t, tx } = useUi()
+  const [params, setParams] = useSearchParams()
+  const [mobileFilters, setMobileFilters] = useState(false)
+
+  const selectedCategories = params.getAll('category')
+  const selectedMaterials = params.getAll('material')
+  const selectedColors = params.getAll('color')
+  const selectedCollection = params.get('collection')
+  const priceMax = Number(params.get('max') || 7000)
+  const page = Math.max(1, Number(params.get('page') || 1))
+
+  const result = useMemo(() => filterProducts(products.filter((product) => !selectedCollection || product.collection === selectedCollection), {
+    categories: selectedCategories,
+    materials: selectedMaterials,
+    colors: selectedColors,
+    max: priceMax,
+  }), [selectedCategories.join(','), selectedMaterials.join(','), selectedColors.join(','), selectedCollection, priceMax])
+
+  const pageCount = Math.max(1, Math.ceil(result.length / pageSize))
+  const visible = result.slice((Math.min(page, pageCount) - 1) * pageSize, Math.min(page, pageCount) * pageSize)
+
+  const toggle = (key: string, value: string) => {
+    const next = new URLSearchParams(params)
+    const current = next.getAll(key)
+    next.delete(key)
+    const values = current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
+    values.forEach((item) => next.append(key, item))
+    next.delete('page')
+    setParams(next)
+  }
+
+  const setCollection = (value: string) => {
+    const next = new URLSearchParams(params)
+    if (selectedCollection === value) next.delete('collection')
+    else next.set('collection', value)
+    next.delete('page')
+    setParams(next)
+  }
+
+  const clear = () => setParams({})
+  const setPage = (nextPage: number) => {
+    const next = new URLSearchParams(params)
+    next.set('page', String(nextPage))
+    setParams(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const filters = <FilterPanel selectedCategories={selectedCategories} selectedMaterials={selectedMaterials} selectedColors={selectedColors} selectedCollection={selectedCollection} priceMax={priceMax} toggle={toggle} setCollection={setCollection} setPriceMax={(value) => { const next = new URLSearchParams(params); next.set('max', String(value)); next.delete('page'); setParams(next) }} clear={clear} />
+
+  return (
+    <div className="catalog-page page-gutter page-top">
+      <header className="catalog-header"><div><h1>{tx('Living room furniture')}</h1><p>{tx('Considered pieces for sitting, gathering and slowing down.')}</p></div><div className="catalog-header__meta"><span>{result.length} {t('results')}</span><button className="filter-trigger" onClick={() => setMobileFilters(true)}><Funnel size={19} /> {t('filters')}</button></div></header>
+      <div className="catalog-layout">
+        <aside className="filter-sidebar" aria-label={t('filters')}>{filters}</aside>
+        <section className="catalog-results" aria-live="polite">
+          <h2 className="sr-only">{t('products')}</h2>
+          {visible.length ? <div className="catalog-grid">{visible.map((product, index) => <ProductCard key={product.slug} product={product} index={index} />)}</div> : <div className="empty-state"><h2>{t('noResults')}</h2><p>{tx('Try removing a material, color or price filter.')}</p><button className="button button--dark" onClick={clear}>{t('reset')}</button></div>}
+          {pageCount > 1 && <nav className="pagination" aria-label={t('catalogPagination')}><button onClick={() => setPage(page - 1)} disabled={page <= 1}>{t('previous')}</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => <button key={number} className={number === page ? 'active' : ''} onClick={() => setPage(number)} aria-current={number === page ? 'page' : undefined}>{number}</button>)}<button onClick={() => setPage(page + 1)} disabled={page >= pageCount}>{t('next')}</button></nav>}
+        </section>
+      </div>
+      <AnimatePresence>{mobileFilters && <motion.div className="bottom-sheet-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.aside className="filter-sheet" role="dialog" aria-modal="true" aria-label={t('filters')} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}><div className="filter-sheet__head"><h2>{t('filters')}</h2><button className="icon-button" onClick={() => setMobileFilters(false)} aria-label={t('close')}><X size={22} /></button></div><div className="filter-sheet__body">{filters}</div><div className="filter-sheet__actions"><button className="button button--text" onClick={clear}>{t('clear')}</button><button className="button button--forest" onClick={() => setMobileFilters(false)}>{t('apply')} ({result.length})</button></div></motion.aside></motion.div>}</AnimatePresence>
+    </div>
+  )
+}
+
+type FilterProps = {
+  selectedCategories: string[]
+  selectedMaterials: string[]
+  selectedColors: string[]
+  selectedCollection: string | null
+  priceMax: number
+  toggle: (key: string, value: string) => void
+  setCollection: (value: string) => void
+  setPriceMax: (value: number) => void
+  clear: () => void
+}
+
+function FilterPanel({ selectedCategories, selectedMaterials, selectedColors, selectedCollection, priceMax, toggle, setCollection, setPriceMax, clear }: FilterProps) {
+  const { t, tx } = useUi()
+  const [isOpen, setIsOpen] = useState(true)
+  return <div className="filter-panel">
+    <div className="filter-panel__top"><button className="filter-panel__toggle" type="button" onClick={() => setIsOpen((value) => !value)} aria-expanded={isOpen}><CaretDown className={`filter-chevron ${isOpen ? 'is-open' : ''}`} size={16} weight="bold" aria-hidden="true" /><span>{t('filters')}</span></button><button className="filter-panel__clear" type="button" onClick={clear}>{t('clear')}</button></div>
+    <div className={`filter-panel__content ${isOpen ? 'is-open' : ''}`} aria-hidden={!isOpen}>
+      <div className="filter-panel__content-inner">
+        <FilterGroup title={t('category')} items={[...categories]} selected={selectedCategories} onToggle={(value) => toggle('category', value)} />
+        <FilterGroup title={t('material')} items={allMaterials} selected={selectedMaterials} onToggle={(value) => toggle('material', value)} />
+        <FilterGroup title={t('color')} items={allColors} selected={selectedColors} onToggle={(value) => toggle('color', value)} colors />
+        <div className="filter-group"><h3>{t('price')}</h3><label className="range-label" htmlFor="price-range"><span>€900</span><span>{t('upTo')} €{priceMax.toLocaleString('en-DE')}</span></label><input id="price-range" type="range" min="900" max="7000" step="100" value={priceMax} onChange={(event) => setPriceMax(Number(event.target.value))} /></div>
+        <div className="filter-group"><h3>{t('collection')}</h3><div className="filter-options filter-options--chips">{collections.map((collection) => <button key={collection} type="button" className={selectedCollection === collection ? 'active' : ''} onClick={() => setCollection(collection)}>{tx(collection)}</button>)}</div></div>
+      </div>
+    </div>
+  </div>
+}
+
+function FilterGroup({ title, items, selected, onToggle, colors = false }: { title: string; items: string[]; selected: string[]; onToggle: (value: string) => void; colors?: boolean }) {
+  const { tx } = useUi()
+  return <FilterDisclosure title={title} selectedCount={selected.length}><div className={colors ? 'color-options' : 'filter-options'}>{items.map((item) => <label key={item}><input type="checkbox" checked={selected.includes(item)} onChange={() => onToggle(item)} />{colors && <span className={`color-chip color-chip--${item.toLowerCase().replaceAll(' ', '-')}`} aria-hidden="true" />}<span>{colors ? item : tx(item)}</span></label>)}</div></FilterDisclosure>
+}
+
+function FilterDisclosure({ title, selectedCount = 0, children }: { title: string; selectedCount?: number; children: ReactNode }) {
+  const [isOpen, setIsOpen] = useState(true)
+  const contentId = `filter-${title.toLowerCase().replaceAll(' ', '-')}`
+
+  return <section className="filter-group">
+    <button className="filter-group__toggle" type="button" onClick={() => setIsOpen((value) => !value)} aria-expanded={isOpen} aria-controls={contentId}>
+      <span>{title}</span>
+      <span className="filter-group__meta">{selectedCount > 0 && <span className="filter-group__count">{selectedCount}</span>}<CaretDown className={`filter-chevron ${isOpen ? 'is-open' : ''}`} size={15} weight="bold" aria-hidden="true" /></span>
+    </button>
+    <div className={`filter-group__content ${isOpen ? 'is-open' : ''}`} id={contentId} aria-hidden={!isOpen}><div className="filter-group__content-inner">{children}</div></div>
+  </section>
+}

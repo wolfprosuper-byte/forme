@@ -35,7 +35,7 @@ export function Layout() {
           <NavLink to="/about">{t('about')}</NavLink>
         </nav>
         <div className="header-actions">
-          <button className="locale-switch" onClick={() => setLocale(locale === 'en' ? 'de' : 'en')} aria-label={`Switch language to ${locale === 'en' ? 'German' : 'English'}`}>{locale.toUpperCase()}</button>
+          <button className="locale-switch" onClick={() => setLocale(locale === 'en' ? 'de' : 'en')} aria-label={`${locale.toUpperCase()} — switch language to ${locale === 'en' ? 'German' : 'English'}`}>{locale.toUpperCase()}</button>
           <button className="icon-button" onClick={() => setSearchOpen(true)} aria-label={t('search')}><MagnifyingGlass size={21} /></button>
           <button className="button button--header" onClick={() => openInquiry()}>{t('inquiry')}</button>
           <button className="icon-button mobile-menu-button" onClick={() => setMenuOpen(true)} aria-label={t('menu')}><List size={23} /></button>

@@ -12,7 +12,7 @@ export function InquiryModal() {
   const [state, setState] = useState<FormState>('idle')
   const [form, setForm] = useState({ name: '', email: '', country: '', privacy: false, room: '', location: '', timeline: '', budget: '', message: '' })
   useEscape(closeInquiry, inquiryOpen)
-  useLockBody(inquiryOpen)
+  useLockBody(inquiryOpen, '.inquiry-modal')
 
   const resetAndClose = () => {
     closeInquiry()

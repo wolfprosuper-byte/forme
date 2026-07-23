@@ -21,6 +21,7 @@ test.describe('public SPA routes', () => {
 
       expect(response?.status(), `${route} should return a successful document response`).toBe(200)
       await publicPage.expectLoaded(route)
+      await publicPage.expectNoHorizontalOverflow()
     })
   }
 })

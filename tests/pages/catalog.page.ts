@@ -4,11 +4,13 @@ import { BasePage } from './base.page'
 export class CatalogPage extends BasePage {
   readonly filtersButton: Locator
   readonly filtersDialog: Locator
+  readonly desktopFilters: Locator
 
   constructor(page: Page) {
     super(page)
     this.filtersButton = page.locator('.catalog-header').getByRole('button', { name: 'Filters', exact: true })
     this.filtersDialog = page.getByRole('dialog', { name: 'Filters', exact: true })
+    this.desktopFilters = page.getByRole('complementary', { name: 'Filters', exact: true })
   }
 
   async goto(): Promise<void> {
@@ -23,6 +25,10 @@ export class CatalogPage extends BasePage {
 
   priceSlider(): Locator {
     return this.filtersDialog.getByRole('slider')
+  }
+
+  desktopPriceSlider(): Locator {
+    return this.desktopFilters.getByRole('slider')
   }
 
   async lowerPriceOneStep(): Promise<void> {

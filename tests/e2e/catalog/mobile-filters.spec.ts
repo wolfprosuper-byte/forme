@@ -22,7 +22,8 @@ test.describe('mobile catalog filters', () => {
 
     expect(startScroll).toBeGreaterThan(0)
     await catalog.openFilters()
-    await expect(page.locator('body')).toHaveCSS('overflow', 'hidden')
+    const openedScroll = await page.evaluate(() => window.scrollY)
+    expect(Math.abs(openedScroll - startScroll)).toBeLessThanOrEqual(8)
 
     await catalog.lowerPriceOneStep()
     expect(await page.evaluate(() => window.history.length)).toBe(startHistoryLength)
@@ -49,5 +50,35 @@ test.describe('mobile catalog filters', () => {
     expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth + 1)
     const sliderBox = await catalog.priceSlider().boundingBox()
     expect(sliderBox?.height).toBeGreaterThanOrEqual(44)
+  })
+})
+
+test.describe('desktop catalog filters', () => {
+  test.beforeEach(async ({ isMobile, page }) => {
+    test.skip(Boolean(isMobile), 'The sidebar filters are only visible at the desktop breakpoint')
+    await new CatalogPage(page).goto()
+  })
+
+  test('keeps the page position while changing the price', async ({ page }) => {
+    const catalog = new CatalogPage(page)
+    const slider = catalog.desktopPriceSlider()
+    await slider.focus()
+    const startScroll = await page.evaluate(() => window.scrollY)
+
+    expect(startScroll).toBeGreaterThan(0)
+    await slider.press('ArrowLeft')
+    await expect(page).toHaveURL(/(?:\?|&)max=6900(?:&|$)/)
+    expect(Math.abs(await page.evaluate(() => window.scrollY) - startScroll)).toBeLessThanOrEqual(8)
+  })
+
+  test('keeps the page position when a filter shortens the product grid', async ({ page }) => {
+    const catalog = new CatalogPage(page)
+    await page.evaluate(() => window.scrollTo({ top: 620, behavior: 'auto' }))
+    const startScroll = await page.evaluate(() => window.scrollY)
+
+    expect(startScroll).toBeGreaterThan(0)
+    await catalog.desktopFilters.getByRole('checkbox', { name: 'Sofas', exact: true }).check()
+    await expect(page).toHaveURL(/(?:\?|&)category=Sofas(?:&|$)/)
+    expect(Math.abs(await page.evaluate(() => window.scrollY) - startScroll)).toBeLessThanOrEqual(8)
   })
 })

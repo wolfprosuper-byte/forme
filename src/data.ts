@@ -16,8 +16,11 @@ const images = {
   project2: '/assets/project-02.jpg',
   project3: '/assets/project-03.jpg',
   projectTiergartenCover: '/assets/project-tiergarten-cover.webp',
+  projectTiergartenDetail4: '/assets/project-tiergarten-detail-04.webp',
   projectHarbourCover: '/assets/project-harbour-cover.webp',
+  projectHarbourDetail4: '/assets/project-harbour-detail-04.webp',
   projectCourtyardCover: '/assets/project-courtyard-cover.webp',
+  projectCourtyardDetail4: '/assets/project-courtyard-detail-04.webp',
 }
 
 export const products: Product[] = [
@@ -36,9 +39,9 @@ export const products: Product[] = [
 ]
 
 export const projects: Project[] = [
-  { slug: 'tiergarten-residence', name: 'Tiergarten Residence', location: 'Berlin, Germany', year: '2026', summary: 'Soft geometries inside a restored modernist apartment.', description: 'A restrained interior where pale oak, brushed steel and wool create a calm framework for daily life. Furniture is placed to preserve long views through the apartment.', images: [images.projectTiergartenCover, images.project1, images.living1, images.detail1], products: ['alto-modular-sofa', 'axis-coffee-table', 'luma-lounge-chair'] },
-  { slug: 'harbour-house', name: 'Harbour House', location: 'Copenhagen, Denmark', year: '2025', summary: 'A coastal home shaped by diffused northern light.', description: 'Low furniture and tactile textiles temper the concrete shell. The living room opens toward the water while maintaining distinct spaces for conversation and rest.', images: [images.projectHarbourCover, images.project2, images.living2, images.chair2], products: ['nilo-three-seat', 'karo-armchair', 'orin-low-table'] },
-  { slug: 'courtyard-apartment', name: 'Courtyard Apartment', location: 'Milan, Italy', year: '2025', summary: 'Warm timber and stone arranged around an internal garden.', description: 'The project uses a compact palette of walnut, leather and stone. Each object is positioned as part of a quiet sequence between interior rooms and the courtyard.', images: [images.projectCourtyardCover, images.project3, images.sofa2, images.table1], products: ['pavo-daybed', 'fold-side-table', 'vela-floor-lamp'] },
+  { slug: 'tiergarten-residence', name: 'Tiergarten Residence', location: 'Berlin, Germany', year: '2026', summary: 'Soft geometries inside a restored modernist apartment.', description: 'A restrained interior where pale oak, brushed steel and wool create a calm framework for daily life. Furniture is placed to preserve long views through the apartment.', images: [images.projectTiergartenCover, images.project1, images.living1, images.detail1, images.projectTiergartenDetail4], products: ['alto-modular-sofa', 'axis-coffee-table', 'luma-lounge-chair'] },
+  { slug: 'harbour-house', name: 'Harbour House', location: 'Copenhagen, Denmark', year: '2025', summary: 'A coastal home shaped by diffused northern light.', description: 'Low furniture and tactile textiles temper the concrete shell. The living room opens toward the water while maintaining distinct spaces for conversation and rest.', images: [images.projectHarbourCover, images.project2, images.living2, images.chair2, images.projectHarbourDetail4], products: ['nilo-three-seat', 'karo-armchair', 'orin-low-table'] },
+  { slug: 'courtyard-apartment', name: 'Courtyard Apartment', location: 'Milan, Italy', year: '2025', summary: 'Warm timber and stone arranged around an internal garden.', description: 'The project uses a compact palette of walnut, leather and stone. Each object is positioned as part of a quiet sequence between interior rooms and the courtyard.', images: [images.projectCourtyardCover, images.project3, images.sofa2, images.table1, images.projectCourtyardDetail4], products: ['pavo-daybed', 'fold-side-table', 'vela-floor-lamp'] },
 ]
 
 export const materials: Material[] = [

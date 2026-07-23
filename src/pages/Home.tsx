@@ -43,12 +43,13 @@ export function Home() {
       </section>
 
       <section className="collection-story">
-        <ImageReveal className="collection-story__media"><img src="/assets/living-01.jpg" alt="Contour collection in a light-filled living room" loading="lazy" /></ImageReveal>
+        <ImageReveal className="collection-story__media" variant="soft"><img src="/assets/living-01.jpg" alt="Contour collection in a light-filled living room" loading="lazy" /></ImageReveal>
+        <div className="collection-story__scrim" aria-hidden="true" />
         <Reveal className="collection-story__copy">
           <p className="eyebrow">{tx('The Contour collection')}</p>
           <h2>{tx('Soft forms.')}<br />{tx('Exact construction.')}</h2>
           <p>Contour brings generous upholstery into a precise architectural frame. Every piece is adaptable, repairable and made for long use.</p>
-          <Link className="button button--dark" to="/collection?collection=Contour">{tx('Discover Contour')}</Link>
+          <Link className="button button--light" to="/collection?collection=Contour">{tx('Discover Contour')}</Link>
         </Reveal>
       </section>
 

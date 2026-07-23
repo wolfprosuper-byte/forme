@@ -3,7 +3,7 @@ import type { Locale } from './types'
 export const dictionary = {
   en: {
     products: 'Products', projects: 'Projects', materials: 'Materials', about: 'About', contact: 'Contact',
-    search: 'Search', menu: 'Menu', close: 'Close', inquiry: 'Request details', filters: 'Filters', apply: 'Apply filters',
+    search: 'Search', menu: 'Menu', close: 'Close', inquiry: 'Request details', filters: 'Filters', apply: 'Apply filters', applyShort: 'Apply',
     clear: 'Clear all', price: 'Price', category: 'Category', material: 'Material', color: 'Color', collection: 'Collection', upTo: 'Up to', results: 'results',
     next: 'Next', previous: 'Previous', name: 'Name', email: 'Email', country: 'Country', continue: 'Continue',
     submit: 'Request consultation', back: 'Back', privacy: 'I agree to the Privacy Policy.', sending: 'Sending',
@@ -14,7 +14,7 @@ export const dictionary = {
   de: {
     collection: 'Kollektion', upTo: 'Bis',
     products: 'Produkte', projects: 'Projekte', materials: 'Materialien', about: 'Über uns', contact: 'Kontakt',
-    search: 'Suche', menu: 'Menü', close: 'Schließen', inquiry: 'Details anfragen', filters: 'Filter', apply: 'Filter anwenden',
+    search: 'Suche', menu: 'Menü', close: 'Schließen', inquiry: 'Details anfragen', filters: 'Filter', apply: 'Filter anwenden', applyShort: 'Anwenden',
     clear: 'Alle löschen', price: 'Preis', category: 'Kategorie', material: 'Material', color: 'Farbe', results: 'Ergebnisse',
     next: 'Weiter', previous: 'Zurück', name: 'Name', email: 'E-Mail', country: 'Land', continue: 'Weiter',
     submit: 'Beratung anfragen', back: 'Zurück', privacy: 'Ich stimme der Datenschutzerklärung zu.', sending: 'Wird gesendet',
@@ -27,6 +27,7 @@ export const dictionary = {
 export type TranslationKey = keyof typeof dictionary.en
 
 const germanUi: Record<TranslationKey, string> = {
+  applyShort: 'Anwenden',
   products: 'Produkte', projects: 'Projekte', materials: 'Materialien', about: 'Über uns', contact: 'Kontakt', search: 'Suche', menu: 'Menü', close: 'Schließen', inquiry: 'Details anfragen', filters: 'Filter', apply: 'Filter anwenden', clear: 'Alle löschen', price: 'Preis', category: 'Kategorie', collection: 'Kollektion', upTo: 'Bis zu', material: 'Material', color: 'Farbe', results: 'Ergebnisse', next: 'Weiter', previous: 'Zurück', name: 'Name', email: 'E-Mail', country: 'Land', continue: 'Weiter', submit: 'Beratung anfragen', back: 'Zurück', privacy: 'Ich stimme der Datenschutzerklärung zu.', sending: 'Wird gesendet', success: 'Ihre Anfrage für eine persönliche Beratung ist eingegangen.', newsletter: 'Newsletter abonnieren', subscribe: 'Abonnieren', noResults: 'Keine Ergebnisse entsprechen Ihrer Auswahl.', reset: 'Filter zurücksetzen', viewProduct: 'Produkt ansehen', selected: 'Ausgewählt', skipToContent: 'Zum Inhalt springen', primaryNavigation: 'Hauptnavigation', mobileNavigation: 'Mobile Navigation', footerNavigation: 'Footer-Navigation', catalogPagination: 'Katalogseiten',
 }
 

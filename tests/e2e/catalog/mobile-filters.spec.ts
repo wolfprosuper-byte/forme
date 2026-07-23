@@ -59,17 +59,22 @@ test.describe('desktop catalog filters', () => {
     await new CatalogPage(page).goto()
   })
 
-  test('keeps the page position while changing the price and collection', async ({ page }) => {
+  test('stages changes until Apply, then filters and scrolls to the top', async ({ page }) => {
     const catalog = new CatalogPage(page)
     const priceScroll = await catalog.dragDesktopPriceLower()
 
     expect(priceScroll.before).toBeGreaterThan(0)
-    await expect(page).toHaveURL(/(?:\?|&)max=\d+(?:&|$)/)
+    await expect(page).not.toHaveURL(/(?:\?|&)max=\d+(?:&|$)/)
     expect(Math.abs(priceScroll.after - priceScroll.before)).toBeLessThanOrEqual(8)
 
     const startScroll = await page.evaluate(() => window.scrollY)
     await catalog.selectDesktopCollection('Contour')
-    await expect(page).toHaveURL(/(?:\?|&)collection=Contour(?:&|$)/)
+    await expect(page).not.toHaveURL(/(?:\?|&)collection=Contour(?:&|$)/)
     expect(Math.abs(await page.evaluate(() => window.scrollY) - startScroll)).toBeLessThanOrEqual(8)
+
+    await catalog.applyDesktopFilters()
+    await expect(page).toHaveURL(/(?:\?|&)max=\d+(?:&|$)/)
+    await expect(page).toHaveURL(/(?:\?|&)collection=Contour(?:&|$)/)
+    expect(await catalog.waitForWindowScrollToSettle()).toBeLessThanOrEqual(8)
   })
 })

@@ -70,6 +70,10 @@ export class CatalogPage extends BasePage {
     await this.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   }
 
+  async applyDesktopFilters(): Promise<void> {
+    await this.desktopFilters.getByRole('button', { name: 'Apply', exact: true }).click()
+  }
+
   async lowerPriceOneStep(): Promise<void> {
     const slider = this.priceSlider()
     await slider.focus()

@@ -16,15 +16,17 @@ export function Reveal({ children, className = '', delay = 0 }: { children: Reac
   )
 }
 
-export function ImageReveal({ children, className = '' }: { children: ReactNode; className?: string }) {
+export function ImageReveal({ children, className = '', variant = 'clip' }: { children: ReactNode; className?: string; variant?: 'clip' | 'soft' }) {
   const reduce = useReducedMotion()
+  const soft = variant === 'soft'
+
   return (
     <motion.div
       className={`image-reveal ${className}`}
-      initial={reduce ? false : { clipPath: 'inset(0 0 100% 0)' }}
-      whileInView={{ clipPath: 'inset(0 0 0% 0)' }}
+      initial={reduce ? false : soft ? { scale: 1.025 } : { clipPath: 'inset(0 0 100% 0)' }}
+      whileInView={soft ? { scale: 1 } : { clipPath: 'inset(0 0 0% 0)' }}
       viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: soft ? 1.2 : 1.05, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>

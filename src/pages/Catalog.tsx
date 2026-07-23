@@ -70,7 +70,7 @@ export function Catalog() {
 
   return (
     <div className="catalog-page page-gutter page-top">
-      <header className="catalog-header"><div><h1>{tx('Living room furniture')}</h1><p>{tx('Considered pieces for sitting, gathering and slowing down.')}</p></div><div className="catalog-header__meta"><span>{result.length} {t('results')}</span><button className="filter-trigger" onClick={() => setMobileFilters(true)}><Funnel size={19} /> {t('filters')}</button></div></header>
+      <header className="catalog-header"><div><h1>{tx('Living room furniture')}</h1><p>{tx('Considered pieces for sitting, gathering and slowing down.')}</p></div><div className="catalog-header__meta"><span>{result.length} {t('results')}</span><button className="filter-trigger" aria-haspopup="dialog" aria-controls="catalog-mobile-filters" onClick={() => setMobileFilters(true)}><Funnel size={19} /> {t('filters')}</button></div></header>
       <div className="catalog-layout">
         <aside className="filter-sidebar" aria-label={t('filters')}>{filters}</aside>
         <section className="catalog-results" aria-live="polite">
@@ -79,7 +79,7 @@ export function Catalog() {
           {pageCount > 1 && <nav className="pagination" aria-label={t('catalogPagination')}><button onClick={() => setPage(page - 1)} disabled={page <= 1}>{t('previous')}</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => <button key={number} className={number === page ? 'active' : ''} onClick={() => setPage(number)} aria-current={number === page ? 'page' : undefined}>{number}</button>)}<button onClick={() => setPage(page + 1)} disabled={page >= pageCount}>{t('next')}</button></nav>}
         </section>
       </div>
-      <AnimatePresence>{mobileFilters && <motion.div className="bottom-sheet-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.aside className="filter-sheet" role="dialog" aria-modal="true" aria-label={t('filters')} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}><div className="filter-sheet__head"><h2>{t('filters')}</h2><button className="icon-button" onClick={() => setMobileFilters(false)} aria-label={t('close')}><X size={22} /></button></div><div className="filter-sheet__body">{filters}</div><div className="filter-sheet__actions"><button className="button button--text" onClick={clear}>{t('clear')}</button><button className="button button--forest" onClick={() => setMobileFilters(false)}>{t('apply')} ({result.length})</button></div></motion.aside></motion.div>}</AnimatePresence>
+      <AnimatePresence>{mobileFilters && <motion.div className="bottom-sheet-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.aside id="catalog-mobile-filters" className="filter-sheet" role="dialog" aria-modal="true" aria-label={t('filters')} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}><div className="filter-sheet__head"><h2>{t('filters')}</h2><button className="icon-button" onClick={() => setMobileFilters(false)} aria-label={t('close')}><X size={22} /></button></div><div className="filter-sheet__body">{filters}</div><div className="filter-sheet__actions"><button className="button button--text" onClick={clear}>{t('clear')}</button><button className="button button--forest" onClick={() => setMobileFilters(false)}>{t('apply')} ({result.length})</button></div></motion.aside></motion.div>}</AnimatePresence>
     </div>
   )
 }

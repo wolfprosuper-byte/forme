@@ -7,7 +7,7 @@ export class CatalogPage extends BasePage {
 
   constructor(page: Page) {
     super(page)
-    this.filtersButton = page.getByRole('button', { name: 'Filters', exact: true })
+    this.filtersButton = page.locator('.catalog-header').getByRole('button', { name: 'Filters', exact: true })
     this.filtersDialog = page.getByRole('dialog', { name: 'Filters', exact: true })
   }
 

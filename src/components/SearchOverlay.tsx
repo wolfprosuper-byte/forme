@@ -12,7 +12,7 @@ export function SearchOverlay() {
   const { searchOpen, setSearchOpen, t, tx } = useUi()
   const [query, setQuery] = useState('')
   useEscape(() => setSearchOpen(false), searchOpen)
-  useLockBody(searchOpen)
+  useLockBody(searchOpen, '.search-overlay')
 
   const items = useMemo<SearchItem[]>(() => [
     ...products.map((item) => ({ title: item.name, type: item.category, path: `/product/${item.slug}`, text: [item.collection, item.designer, ...item.materials].join(' ') })),

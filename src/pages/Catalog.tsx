@@ -1,10 +1,10 @@
 import { CaretDown, Funnel, X } from '@phosphor-icons/react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { categories, collections, filterProducts, products } from '../data'
 import { useUi } from '../context'
-import { usePageMeta } from '../hooks'
+import { useEscape, useLockBody, usePageMeta } from '../hooks'
 import { ProductCard } from '../components/ProductCard'
 
 const allMaterials = Array.from(new Set(products.flatMap((product) => product.materials))).sort()
@@ -16,6 +16,10 @@ export function Catalog() {
   const { t, tx } = useUi()
   const [params, setParams] = useSearchParams()
   const [mobileFilters, setMobileFilters] = useState(false)
+  const catalogLayoutRef = useRef<HTMLDivElement>(null)
+  const [minimumLayoutHeight, setMinimumLayoutHeight] = useState(0)
+  useEscape(() => setMobileFilters(false), mobileFilters)
+  useLockBody(mobileFilters, '.filter-sheet__body')
 
   const selectedCategories = params.getAll('category')
   const selectedMaterials = params.getAll('material')
@@ -34,6 +38,17 @@ export function Catalog() {
   const pageCount = Math.max(1, Math.ceil(result.length / pageSize))
   const visible = result.slice((Math.min(page, pageCount) - 1) * pageSize, Math.min(page, pageCount) * pageSize)
 
+  const preserveDesktopLayoutHeight = () => {
+    if (!window.matchMedia('(min-width: 1024px)').matches) return
+    const height = catalogLayoutRef.current?.getBoundingClientRect().height ?? 0
+    setMinimumLayoutHeight((current) => Math.max(current, Math.ceil(height)))
+  }
+
+  const updateParams = (next: URLSearchParams, replace = false) => {
+    preserveDesktopLayoutHeight()
+    setParams(next, { preventScrollReset: true, replace })
+  }
+
   const toggle = (key: string, value: string) => {
     const next = new URLSearchParams(params)
     const current = next.getAll(key)
@@ -41,7 +56,7 @@ export function Catalog() {
     const values = current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
     values.forEach((item) => next.append(key, item))
     next.delete('page')
-    setParams(next)
+    updateParams(next)
   }
 
   const setCollection = (value: string) => {
@@ -49,23 +64,23 @@ export function Catalog() {
     if (selectedCollection === value) next.delete('collection')
     else next.set('collection', value)
     next.delete('page')
-    setParams(next)
+    updateParams(next)
   }
 
-  const clear = () => setParams({})
+  const clear = () => setParams({}, { preventScrollReset: true })
   const setPage = (nextPage: number) => {
     const next = new URLSearchParams(params)
     next.set('page', String(nextPage))
-    setParams(next)
+    updateParams(next)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const filters = <FilterPanel selectedCategories={selectedCategories} selectedMaterials={selectedMaterials} selectedColors={selectedColors} selectedCollection={selectedCollection} priceMax={priceMax} toggle={toggle} setCollection={setCollection} setPriceMax={(value) => { const next = new URLSearchParams(params); next.set('max', String(value)); next.delete('page'); setParams(next) }} clear={clear} />
+  const filters = <FilterPanel selectedCategories={selectedCategories} selectedMaterials={selectedMaterials} selectedColors={selectedColors} selectedCollection={selectedCollection} priceMax={priceMax} toggle={toggle} setCollection={setCollection} setPriceMax={(value) => { const next = new URLSearchParams(params); next.set('max', String(value)); next.delete('page'); updateParams(next, true) }} clear={clear} />
 
   return (
     <div className="catalog-page page-gutter page-top">
-      <header className="catalog-header"><div><h1>{tx('Living room furniture')}</h1><p>{tx('Considered pieces for sitting, gathering and slowing down.')}</p></div><div className="catalog-header__meta"><span>{result.length} {t('results')}</span><button className="filter-trigger" onClick={() => setMobileFilters(true)}><Funnel size={19} /> {t('filters')}</button></div></header>
-      <div className="catalog-layout">
+      <header className="catalog-header"><div><h1>{tx('Living room furniture')}</h1><p>{tx('Considered pieces for sitting, gathering and slowing down.')}</p></div><div className="catalog-header__meta"><span>{result.length} {t('results')}</span><button className="filter-trigger" aria-haspopup="dialog" aria-controls="catalog-mobile-filters" onClick={() => setMobileFilters(true)}><Funnel size={19} /> {t('filters')}</button></div></header>
+      <div ref={catalogLayoutRef} className="catalog-layout" style={minimumLayoutHeight ? { minHeight: minimumLayoutHeight } : undefined}>
         <aside className="filter-sidebar" aria-label={t('filters')}>{filters}</aside>
         <section className="catalog-results" aria-live="polite">
           <h2 className="sr-only">{t('products')}</h2>
@@ -73,7 +88,7 @@ export function Catalog() {
           {pageCount > 1 && <nav className="pagination" aria-label={t('catalogPagination')}><button onClick={() => setPage(page - 1)} disabled={page <= 1}>{t('previous')}</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => <button key={number} className={number === page ? 'active' : ''} onClick={() => setPage(number)} aria-current={number === page ? 'page' : undefined}>{number}</button>)}<button onClick={() => setPage(page + 1)} disabled={page >= pageCount}>{t('next')}</button></nav>}
         </section>
       </div>
-      <AnimatePresence>{mobileFilters && <motion.div className="bottom-sheet-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.aside className="filter-sheet" role="dialog" aria-modal="true" aria-label={t('filters')} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}><div className="filter-sheet__head"><h2>{t('filters')}</h2><button className="icon-button" onClick={() => setMobileFilters(false)} aria-label={t('close')}><X size={22} /></button></div><div className="filter-sheet__body">{filters}</div><div className="filter-sheet__actions"><button className="button button--text" onClick={clear}>{t('clear')}</button><button className="button button--forest" onClick={() => setMobileFilters(false)}>{t('apply')} ({result.length})</button></div></motion.aside></motion.div>}</AnimatePresence>
+      <AnimatePresence>{mobileFilters && <motion.div className="bottom-sheet-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><motion.aside id="catalog-mobile-filters" className="filter-sheet" role="dialog" aria-modal="true" aria-label={t('filters')} initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }} transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}><div className="filter-sheet__head"><h2>{t('filters')}</h2><button className="icon-button" onClick={() => setMobileFilters(false)} aria-label={t('close')}><X size={22} /></button></div><div className="filter-sheet__body">{filters}</div><div className="filter-sheet__actions"><button className="button button--text" onClick={clear}>{t('clear')}</button><button className="button button--forest" onClick={() => setMobileFilters(false)}>{t('apply')} ({result.length})</button></div></motion.aside></motion.div>}</AnimatePresence>
     </div>
   )
 }
@@ -93,6 +108,7 @@ type FilterProps = {
 function FilterPanel({ selectedCategories, selectedMaterials, selectedColors, selectedCollection, priceMax, toggle, setCollection, setPriceMax, clear }: FilterProps) {
   const { t, tx } = useUi()
   const [isOpen, setIsOpen] = useState(true)
+  const priceRangeId = useId()
   return <div className="filter-panel">
     <div className="filter-panel__top"><button className="filter-panel__toggle" type="button" onClick={() => setIsOpen((value) => !value)} aria-expanded={isOpen}><CaretDown className={`filter-chevron ${isOpen ? 'is-open' : ''}`} size={16} weight="bold" aria-hidden="true" /><span>{t('filters')}</span></button><button className="filter-panel__clear" type="button" onClick={clear}>{t('clear')}</button></div>
     <div className={`filter-panel__content ${isOpen ? 'is-open' : ''}`} aria-hidden={!isOpen}>
@@ -100,7 +116,7 @@ function FilterPanel({ selectedCategories, selectedMaterials, selectedColors, se
         <FilterGroup title={t('category')} items={[...categories]} selected={selectedCategories} onToggle={(value) => toggle('category', value)} />
         <FilterGroup title={t('material')} items={allMaterials} selected={selectedMaterials} onToggle={(value) => toggle('material', value)} />
         <FilterGroup title={t('color')} items={allColors} selected={selectedColors} onToggle={(value) => toggle('color', value)} colors />
-        <div className="filter-group"><h3>{t('price')}</h3><label className="range-label" htmlFor="price-range"><span>€900</span><span>{t('upTo')} €{priceMax.toLocaleString('en-DE')}</span></label><input id="price-range" type="range" min="900" max="7000" step="100" value={priceMax} onChange={(event) => setPriceMax(Number(event.target.value))} /></div>
+        <div className="filter-group"><h3>{t('price')}</h3><label className="range-label" htmlFor={priceRangeId}><span>€900</span><span>{t('upTo')} €{priceMax.toLocaleString('en-DE')}</span></label><input id={priceRangeId} type="range" min="900" max="7000" step="100" value={priceMax} onChange={(event) => setPriceMax(Number(event.target.value))} /></div>
         <div className="filter-group"><h3>{t('collection')}</h3><div className="filter-options filter-options--chips">{collections.map((collection) => <button key={collection} type="button" className={selectedCollection === collection ? 'active' : ''} onClick={() => setCollection(collection)}>{tx(collection)}</button>)}</div></div>
       </div>
     </div>
@@ -114,7 +130,7 @@ function FilterGroup({ title, items, selected, onToggle, colors = false }: { tit
 
 function FilterDisclosure({ title, selectedCount = 0, children }: { title: string; selectedCount?: number; children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(true)
-  const contentId = `filter-${title.toLowerCase().replaceAll(' ', '-')}`
+  const contentId = useId()
 
   return <section className="filter-group">
     <button className="filter-group__toggle" type="button" onClick={() => setIsOpen((value) => !value)} aria-expanded={isOpen} aria-controls={contentId}>

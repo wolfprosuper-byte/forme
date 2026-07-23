@@ -11,4 +11,13 @@ export class PublicPage extends BasePage {
     await expect(this.page.locator('main')).toBeVisible()
     await expect(this.page.getByText('404: NOT_FOUND')).toHaveCount(0)
   }
+
+  async expectNoHorizontalOverflow(): Promise<void> {
+    const viewport = await this.page.evaluate(() => ({
+      clientWidth: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+    }))
+
+    expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth + 1)
+  }
 }

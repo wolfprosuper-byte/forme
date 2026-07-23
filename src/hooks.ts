@@ -22,8 +22,34 @@ export function useEscape(handler: () => void, active = true) {
 export function useLockBody(active: boolean) {
   useEffect(() => {
     if (!active) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => { document.body.style.overflow = previous }
+
+    const scrollX = window.scrollX
+    const scrollY = window.scrollY
+    const body = document.body
+    const previous = {
+      left: body.style.left,
+      overflow: body.style.overflow,
+      position: body.style.position,
+      right: body.style.right,
+      top: body.style.top,
+      width: body.style.width,
+    }
+
+    Object.assign(body.style, {
+      left: `${-scrollX}px`,
+      overflow: 'hidden',
+      position: 'fixed',
+      right: '0',
+      top: `${-scrollY}px`,
+      width: '100%',
+    })
+
+    return () => {
+      Object.assign(body.style, previous)
+      const previousScrollBehavior = document.documentElement.style.scrollBehavior
+      document.documentElement.style.scrollBehavior = 'auto'
+      window.scrollTo({ left: scrollX, top: scrollY, behavior: 'auto' })
+      document.documentElement.style.scrollBehavior = previousScrollBehavior
+    }
   }, [active])
 }

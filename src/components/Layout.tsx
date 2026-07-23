@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { ArrowRight, List, MagnifyingGlass, X } from '@phosphor-icons/react'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useUi } from '../context'
 import { useEscape, useLockBody } from '../hooks'
@@ -18,10 +18,13 @@ export function Layout() {
   useEscape(() => setMenuOpen(false), menuOpen)
   useLockBody(menuOpen)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     setMenuOpen(false)
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [location.key, setMenuOpen])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [location.pathname])
 
   return (
     <div className="app-shell">
@@ -41,17 +44,15 @@ export function Layout() {
           <button className="icon-button mobile-menu-button" onClick={() => setMenuOpen(true)} aria-label={t('menu')}><List size={23} /></button>
         </div>
       </motion.header>
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div key="mobile-menu" className="mobile-menu" role="dialog" aria-modal="true" aria-label={t('mobileNavigation')} initial={{ y: '-100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
-            <div className="mobile-menu__head"><span className="wordmark wordmark--dark">FORME</span><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label={t('close')}><X size={24} /></button></div>
-            <nav aria-label={t('mobileNavigation')}>
-              {[['/collection', t('products')], ['/projects', t('projects')], ['/materials', t('materials')], ['/about', t('about')], ['/contact', t('contact')]].map(([to, label]) => <Link key={to} to={to} onClick={() => setMenuOpen(false)}>{label}<ArrowRight size={22} /></Link>)}
-            </nav>
-            <button className="button button--forest button--full" onClick={() => { setMenuOpen(false); openInquiry() }}>{t('inquiry')}</button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {menuOpen && (
+        <motion.div className="mobile-menu" role="dialog" aria-modal="true" aria-label={t('mobileNavigation')} initial={{ y: '-100%' }} animate={{ y: 0 }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
+          <div className="mobile-menu__head"><span className="wordmark wordmark--dark">FORME</span><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label={t('close')}><X size={24} /></button></div>
+          <nav aria-label={t('mobileNavigation')}>
+            {[['/collection', t('products')], ['/projects', t('projects')], ['/materials', t('materials')], ['/about', t('about')], ['/contact', t('contact')]].map(([to, label]) => <Link key={to} to={to} onClick={() => setMenuOpen(false)}>{label}<ArrowRight size={22} /></Link>)}
+          </nav>
+          <button className="button button--forest button--full" onClick={() => { setMenuOpen(false); openInquiry() }}>{t('inquiry')}</button>
+        </motion.div>
+      )}
       <AnimatePresence mode="wait">
         <motion.main id="main-content" key={location.pathname} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.28 }}>
           <Outlet />

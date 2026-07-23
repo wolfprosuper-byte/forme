@@ -25,27 +25,29 @@ export function useLockBody(active: boolean) {
 
     const scrollX = window.scrollX
     const scrollY = window.scrollY
+    const root = document.documentElement
     const body = document.body
-    const previous = {
-      left: body.style.left,
+    const previousRoot = {
+      overflow: root.style.overflow,
+      overscrollBehavior: root.style.overscrollBehavior,
+    }
+    const previousBody = {
       overflow: body.style.overflow,
-      position: body.style.position,
-      right: body.style.right,
-      top: body.style.top,
-      width: body.style.width,
+      overscrollBehavior: body.style.overscrollBehavior,
     }
 
-    Object.assign(body.style, {
-      left: `${-scrollX}px`,
+    Object.assign(root.style, {
       overflow: 'hidden',
-      position: 'fixed',
-      right: '0',
-      top: `${-scrollY}px`,
-      width: '100%',
+      overscrollBehavior: 'none',
+    })
+    Object.assign(body.style, {
+      overflow: 'hidden',
+      overscrollBehavior: 'none',
     })
 
     return () => {
-      Object.assign(body.style, previous)
+      Object.assign(root.style, previousRoot)
+      Object.assign(body.style, previousBody)
       const previousScrollBehavior = document.documentElement.style.scrollBehavior
       document.documentElement.style.scrollBehavior = 'auto'
       window.scrollTo({ left: scrollX, top: scrollY, behavior: 'auto' })

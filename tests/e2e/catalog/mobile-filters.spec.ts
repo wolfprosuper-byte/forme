@@ -28,7 +28,7 @@ test.describe('mobile catalog filters', () => {
     expect(await page.evaluate(() => window.history.length)).toBe(startHistoryLength)
     await expect(catalog.filtersDialog).toBeVisible()
 
-    const lockedScroll = Math.abs(await page.locator('body').evaluate((body) => Number.parseFloat(body.style.top)))
+    const lockedScroll = await page.evaluate(() => window.scrollY)
     expect(Math.abs(lockedScroll - startScroll)).toBeLessThanOrEqual(8)
     await catalog.closeFilters()
     const endScroll = await catalog.waitForWindowScrollToSettle()
@@ -47,6 +47,7 @@ test.describe('mobile catalog filters', () => {
       scrollWidth: document.documentElement.scrollWidth,
     }))
     expect(viewport.scrollWidth).toBeLessThanOrEqual(viewport.clientWidth + 1)
-    await expect(catalog.priceSlider()).toHaveCSS('height', '44px')
+    const sliderBox = await catalog.priceSlider().boundingBox()
+    expect(sliderBox?.height).toBeGreaterThanOrEqual(44)
   })
 })

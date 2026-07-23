@@ -33,7 +33,22 @@ export class CatalogPage extends BasePage {
 
   async dragDesktopPriceLower(): Promise<{ before: number; after: number }> {
     const slider = this.desktopPriceSlider()
-    await slider.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'auto' }))
+    await slider.evaluate((element) => {
+      const previousBehavior = document.documentElement.style.scrollBehavior
+      const sliderTop = window.scrollY + element.getBoundingClientRect().top
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      const targetScroll = Math.min(
+        Math.max(sliderTop - Math.min(window.innerHeight * 0.3, 240), 1),
+        maxScroll,
+      )
+
+      document.documentElement.style.scrollBehavior = 'auto'
+      window.scrollTo(0, targetScroll)
+      document.documentElement.style.scrollBehavior = previousBehavior
+    })
+    await this.page.evaluate(() => new Promise<void>((resolve) => {
+      window.requestAnimationFrame(() => resolve())
+    }))
     const before = await this.page.evaluate(() => window.scrollY)
     const box = await slider.boundingBox()
     expect(box).not.toBeNull()

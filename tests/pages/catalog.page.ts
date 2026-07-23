@@ -31,6 +31,30 @@ export class CatalogPage extends BasePage {
     return this.desktopFilters.getByRole('slider')
   }
 
+  async dragDesktopPriceLower(): Promise<{ before: number; after: number }> {
+    const slider = this.desktopPriceSlider()
+    await slider.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'auto' }))
+    const before = await this.page.evaluate(() => window.scrollY)
+    const box = await slider.boundingBox()
+    expect(box).not.toBeNull()
+    if (!box) return { before, after: before }
+
+    const y = box.y + box.height / 2
+    await this.page.mouse.move(box.x + box.width - 12, y)
+    await this.page.mouse.down()
+    await this.page.mouse.move(box.x + box.width * 0.68, y, { steps: 6 })
+    await this.page.mouse.up()
+    return { before, after: await this.page.evaluate(() => window.scrollY) }
+  }
+
+  async selectDesktopCollection(name: string): Promise<void> {
+    const button = this.desktopFilters.getByRole('button', { name, exact: true })
+    const box = await button.boundingBox()
+    expect(box).not.toBeNull()
+    if (!box) return
+    await this.page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  }
+
   async lowerPriceOneStep(): Promise<void> {
     const slider = this.priceSlider()
     await slider.focus()

@@ -59,26 +59,17 @@ test.describe('desktop catalog filters', () => {
     await new CatalogPage(page).goto()
   })
 
-  test('keeps the page position while changing the price', async ({ page }) => {
+  test('keeps the page position while changing the price and collection', async ({ page }) => {
     const catalog = new CatalogPage(page)
-    const slider = catalog.desktopPriceSlider()
-    await slider.focus()
+    const priceScroll = await catalog.dragDesktopPriceLower()
+
+    expect(priceScroll.before).toBeGreaterThan(0)
+    await expect(page).toHaveURL(/(?:\?|&)max=\d+(?:&|$)/)
+    expect(Math.abs(priceScroll.after - priceScroll.before)).toBeLessThanOrEqual(8)
+
     const startScroll = await page.evaluate(() => window.scrollY)
-
-    expect(startScroll).toBeGreaterThan(0)
-    await slider.press('ArrowLeft')
-    await expect(page).toHaveURL(/(?:\?|&)max=6900(?:&|$)/)
-    expect(Math.abs(await page.evaluate(() => window.scrollY) - startScroll)).toBeLessThanOrEqual(8)
-  })
-
-  test('keeps the page position when a filter shortens the product grid', async ({ page }) => {
-    const catalog = new CatalogPage(page)
-    await page.evaluate(() => window.scrollTo({ top: 620, behavior: 'auto' }))
-    const startScroll = await page.evaluate(() => window.scrollY)
-
-    expect(startScroll).toBeGreaterThan(0)
-    await catalog.desktopFilters.getByRole('checkbox', { name: 'Sofas', exact: true }).check()
-    await expect(page).toHaveURL(/(?:\?|&)category=Sofas(?:&|$)/)
+    await catalog.selectDesktopCollection('Contour')
+    await expect(page).toHaveURL(/(?:\?|&)collection=Contour(?:&|$)/)
     expect(Math.abs(await page.evaluate(() => window.scrollY) - startScroll)).toBeLessThanOrEqual(8)
   })
 })

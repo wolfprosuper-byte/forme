@@ -3,6 +3,7 @@ import { ArrowRight, List, MagnifyingGlass, X } from '@phosphor-icons/react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useUi } from '../context'
+import { useEscape, useLockBody } from '../hooks'
 import { SearchOverlay } from './SearchOverlay'
 import { InquiryModal } from './InquiryModal'
 
@@ -14,9 +15,13 @@ export function Layout() {
   const background = useTransform(scrollY, [0, 160], isHome ? ['rgba(244,244,239,0)', 'rgba(244,244,239,.96)'] : ['rgba(244,244,239,.62)', 'rgba(244,244,239,.62)'])
   const color = useTransform(scrollY, [0, 160], isHome ? ['#f7f7f2', '#161b18'] : ['#161b18', '#161b18'])
 
+  useEscape(() => setMenuOpen(false), menuOpen)
+  useLockBody(menuOpen)
+
   useEffect(() => {
+    setMenuOpen(false)
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-  }, [location.pathname])
+  }, [location.key, setMenuOpen])
 
   return (
     <div className="app-shell">
@@ -38,7 +43,7 @@ export function Layout() {
       </motion.header>
       <AnimatePresence>
         {menuOpen && (
-          <motion.div className="mobile-menu" initial={{ clipPath: 'inset(0 0 100% 0)' }} animate={{ clipPath: 'inset(0 0 0% 0)' }} exit={{ clipPath: 'inset(0 0 100% 0)' }} transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}>
+          <motion.div key="mobile-menu" className="mobile-menu" role="dialog" aria-modal="true" aria-label={t('mobileNavigation')} initial={{ y: '-100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
             <div className="mobile-menu__head"><span className="wordmark wordmark--dark">FORME</span><button className="icon-button" onClick={() => setMenuOpen(false)} aria-label={t('close')}><X size={24} /></button></div>
             <nav aria-label={t('mobileNavigation')}>
               {[['/collection', t('products')], ['/projects', t('projects')], ['/materials', t('materials')], ['/about', t('about')], ['/contact', t('contact')]].map(([to, label]) => <Link key={to} to={to} onClick={() => setMenuOpen(false)}>{label}<ArrowRight size={22} /></Link>)}
